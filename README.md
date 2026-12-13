@@ -4,6 +4,12 @@
 
 General chat models hallucinate DOIs, swap publication years/venues, and cite retracted papers. **CiteGuard** is a fast (<5s), zero-paid-key specialist agent on **ASI:One / Agentverse** that cross-checks citations against live **Crossref**, **arXiv**, and **OpenAlex** registries in parallel — returning forensic verification cards, discrepancy diffs, retraction alerts, verified BibTeX, and stateful interactive follow-ups.
 
+## Live Links
+
+- **ASI:One Direct Agent:** https://asi1.ai/ai/agent1q0ghyeggmfnqexsf95wfka6nwd6t7a46s6etaj900fg0z8yd3krry29dayz (`@citeguard` — `https://asi1.ai/ai/citeguard`)
+- **Agentverse Profile:** https://agentverse.ai/agents/details/agent1q0ghyeggmfnqexsf95wfka6nwd6t7a46s6etaj900fg0z8yd3krry29dayz/profile
+- **Live Companion Web App:** https://castillomubarak500-maker.github.io/citeguard-agent/
+
 ## 30-Second Judge Test
 
 Try any of these 1-line prompts inside ASI:One (or on the [Live Companion Web App](https://castillomubarak500-maker.github.io/citeguard-agent/)):

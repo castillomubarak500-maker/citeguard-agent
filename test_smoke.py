@@ -59,10 +59,14 @@ def test_offline_invariants() -> None:
     assert "fallback_timeout" in reply
     assert "CiteGuard" in reply
 
-    # 5. Welcome card
+    # 5. Welcome card & ASI:One @mention stripping
     welcome = asyncio.run(agent.handle_user_query("help", track_usage=False))
     assert "CiteGuard" in welcome and "DEMO-FAKE" in welcome
-    print("[PASS] Offline invariants (seed, control frames, HMAC telemetry, SLA guard, welcome)")
+    mention_welcome = asyncio.run(
+        agent.handle_user_query("@agent1q0ghyeggmfnqexsf95wfka6nwd6t7a46s6etaj900fg0z8yd3krry29dayz help", track_usage=False)
+    )
+    assert "CiteGuard" in mention_welcome and "DEMO-FAKE" in mention_welcome
+    print("[PASS] Offline invariants (seed, control frames, HMAC telemetry, SLA guard, @mention strip, welcome)")
 
 
 def test_live_scholarly_apis() -> None:

@@ -1091,7 +1091,12 @@ def handle_citeguard_sync(
 ) -> dict[str, Any]:
     """Main synchronous dispatcher wrapped in asyncio.to_thread / SLA guard by the uAgent."""
     started = time.perf_counter()
-    raw = (user_text or "").strip()
+    # ASI:One prepends @agent1q... or @citeguard mentions to inbound ChatMessage text
+    raw = re.sub(
+        r"^(?:@(?:agent1[a-z0-9]+|[a-zA-Z0-9_.\-]+)\s*[:：,\-]?\s*)+",
+        "",
+        (user_text or "").strip(),
+    ).strip()
     if not raw:
         return {"text": format_welcome_card(), "status": "ready", "latency_ms": 1}
 
@@ -1424,3 +1429,6 @@ async def on_ack(ctx: Context, sender: str, msg: ChatAcknowledgement):
 
 
 agent.include(chat_proto, publish_manifest=True)
+
+if __name__ == "__main__":
+    agent.run()

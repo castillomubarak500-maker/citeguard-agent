@@ -154,6 +154,9 @@ async def on_ack(ctx: Context, sender: str, msg: ChatAcknowledgement):
 
 
 agent.include(chat_proto, publish_manifest=True)
+
+if __name__ == "__main__":
+    agent.run()
 '''
 
 out_path = ROOT / "agentverse_hosted.py"
