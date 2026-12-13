@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CiteGuard — Live Citation Auditor &amp; Paper Radar · Fetch.ai ASI:One</title>
+  <meta name="description" content="Catch hallucinated citations, fake 404 DOIs, metadata mismatches, and retracted papers in seconds using live Crossref, OpenAlex, and arXiv APIs. Built for Merry Shipmas × Fetch.ai." />
+  <script defer src="https://app.merryshipmas.com/u.js" data-project="citeguard-a089c0"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #121a2b;
+      --surface-2: #192338;
+      --border: #263452;
+      --text: #eef2ff;
+      --muted: #93a4c4;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+      --display: "Space Grotesk", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(800px 450px at 88% 0%, rgba(129, 140, 248, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(38, 52, 82, 0.7);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-family: var(--display);
+      font-weight: 700;
+      color: #06101f;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-title {
+      font-family: var(--display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07101f;
+      border-color: transparent;
+    }
+    .btn-primary:hover { filter: brightness(1.06); border-color: transparent; }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+
+    .hero {
+      padding: 36px 0 24px;
+    }
+    .hero h1 {
+      font-family: var(--display);
+      font-size: clamp(28px, 4.6vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 12px;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .card {
+      background: rgba(18, 26, 43, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-top: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .chip:hover { border-color: var(--accent); background: #20304f; }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .input-row { grid-template-columns: 1fr; }
+    }
+    textarea {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .hint {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .result-area { margin-top: 18px; }
+    .verdict-card {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0d1526;
+      padding: 18px 20px;
+    }
+    .verdict-card.verified { border-color: rgba(34, 197, 94, 0.55); }
+    .verdict-card.mismatch { border-color: rgba(245, 158, 11, 0.6); }
+    .verdict-card.danger { border-color: rgba(239, 68, 68, 0.65); }
+
+    .verdict-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .badge.verified { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge.mismatch { background: rgba(245, 158, 11, 0.16); color: #fde68a; }
+    .badge.danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge.radar { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+
+    .meta-proof {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .paper-title {
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .meta-cell {
+      background: var(--surface);
+      border: 1px solid rgba(38, 52, 82, 0.7);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .meta-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .meta-val {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .meta-val a { color: var(--accent); text-decoration: none; }
+    .meta-val a:hover { text-decoration: underline; }
+
+    .diff-list {
+      margin: 10px 0 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .diff-list.warn {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+    .diff-list ul { margin: 6px 0 0 18px; padding: 0; font-size: 13.5px; }
+
+    pre.bibtex {
+      background: #070c16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #dbeafe;
+      margin: 10px 0 0;
+    }
+    .card-footer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .asi-panel {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .asi-panel { grid-template-columns: 1fr; }
+    }
+    .prompt-box {
+      background: #070c16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #bae6fd;
+    }
+    .radar-item {
+      border-top: 1px solid rgba(38, 52, 82, 0.7);
+      padding: 12px 0;
+    }
+    .radar-item:first-child { border-top: none; padding-top: 0; }
+    footer {
+      margin-top: 36px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">CG</div>
+        <div>
+          <div class="brand-title">CiteGuard</div>
+          <div class="brand-sub">Live Citation Auditor &amp; Paper Radar · Fetch.ai × Merry Shipmas</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a id="asi-direct-link" class="btn btn-primary" href="https://asi1.ai/ai/citeguard" target="_blank" rel="noopener">Hire on ASI:One →</a>
+        <a class="btn" href="https://github.com/castillomubarak500-maker/citeguard-agent" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Verify any DOI or AI citation in 3 seconds.</h1>
+      <p>
+        General chat models hallucinate DOIs, swap venues, and cite retracted papers.
+        CiteGuard cross-checks live <strong>Crossref</strong>, <strong>OpenAlex</strong>, and <strong>arXiv</strong> registries to catch fake references, flag metadata mismatches, and return verified BibTeX.
+      </p>
+    </section>
+
+    <section class="card" aria-label="Live citation auditor">
+      <div class="presets">
+        <button class="chip" data-query="10.1038/nature14539 Deep learning, LeCun, Bengio, Hinton, Nature 2015">✅ Real DOI (Nature 2015)</button>
+        <button class="chip" data-query="Quantum Photonic Neural Chips for 6G Interconnects, J. Smith et al., Nature 2025, doi:10.1038/s41586-025-99999-x">🚨 Hallucinated Ref + 404 DOI</button>
+        <button class="chip" data-query="Attention Is All You Need, Vaswani et al., Science 2021">⚠️ Metadata Mismatch</button>
+        <button class="chip" data-query="find GaN power transistor reliability">📡 Live Paper Radar</button>
+      </div>
+
+      <div class="input-row">
+        <textarea id="query-input" placeholder="Paste a DOI (10.1038/nature14539), citation string, or 'find <topic>'..."></textarea>
+        <button id="run-btn" class="btn btn-primary" type="button">Audit Live</button>
+      </div>
+      <div class="hint">Zero login required · Queries live Crossref &amp; OpenAlex APIs directly in real time.</div>
+
+      <div id="result-area" class="result-area"></div>
+    </section>
+
+    <section class="card asi-panel" aria-label="Hire CiteGuard on ASI:One">
+      <div>
+        <h2 style="font-family:var(--display);margin:0 0 8px;font-size:21px;">30-Second Judge Test on ASI:One</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:14px;">
+          Open our Fetch.ai specialist directly in ASI:One, paste a 1-line prompt, and test multi-turn memory (<code style="font-family:var(--mono);color:#e2e8f0">bib 1</code>, <code style="font-family:var(--mono);color:#e2e8f0">similar 1</code>, <code style="font-family:var(--mono);color:#e2e8f0">DEMO-FAKE</code>).
+        </p>
+        <div class="card-footer-actions">
+          <a id="asi-direct-link-2" class="btn btn-primary btn-sm" href="https://asi1.ai/ai/citeguard" target="_blank" rel="noopener">Open in ASI:One</a>
+          <button id="copy-judge-prompt" class="btn btn-sm" type="button">Copy 1-Line Test Prompt</button>
+        </div>
+      </div>
+      <div class="prompt-box" id="judge-prompt-box">DEMO-FAKE</div>
+    </section>
+
+    <footer>
+      <div>Built for <strong>Merry Shipmas 2026</strong> · Fetch.ai Track (Get your agent hired)</div>
+      <div>Live APIs: Crossref REST · OpenAlex · arXiv Atom · Zero paid keys</div>
+    </footer>
+  </div>
+
+  <script>
+    const DOI_RE = /\b(10\.\d{4,9}\/[^\s,;"'<>)\]]+)/i;
+    const YEAR_RE = /\b(19[5-9]\d|20[0-2]\d)\b/g;
+    const KNOWN_VENUES = ["nature","science","cell","lancet","pnas","neurips","nips","icml","iclr","cvpr","acl","ieee","acm","jama","nejm"];
+    const STOP = new Set(["a","an","the","of","in","on","for","to","and","or","with","via","from","by","at","as","is","are","verify","check","audit","doi","paper","find","search","latest"]);
+
+    const queryEl = document.getElementById("query-input");
+    const runBtn = document.getElementById("run-btn");
+    const resultArea = document.getElementById("result-area");
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function norm(s) {
+      return String(s || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+    function tokens(s) {
+      return new Set(norm(s).split(" ").filter(w => w.length > 1 && !STOP.has(w)));
+    }
+    function titleSim(a, b) {
+      const na = norm(a), nb = norm(b);
+      if (!na || !nb) return 0;
+      if (na === nb) return 1;
+      const ta = tokens(na), tb = tokens(nb);
+      if (!ta.size || !tb.size) return 0;
+      let inter = 0;
+      ta.forEach(t => { if (tb.has(t)) inter++; });
+      const union = ta.size + tb.size - inter;
+      const jaccard = inter / union;
+      const contain = inter / Math.min(ta.size, tb.size);
+      return Math.min(ta.size, tb.size) >= 3 && contain >= 0.85 ? 0.78 * contain + 0.22 * jaccard : jaccard;
+    }
+
+    function parseQuery(raw) {
+      const text = raw.trim();
+      const dm = text.match(DOI_RE);
+      const doi = dm ? dm[1].replace(/[.,;:)\]}>'"]+$/, "") : "";
+      const yScan = doi ? text.replace(doi, " ") : text;
+      const years = [...yScan.matchAll(YEAR_RE)].map(m => Number(m[1]));
+      const claimedYear = years.length ? years[years.length - 1] : null;
+      const low = text.toLowerCase();
+      const claimedVenues = KNOWN_VENUES.filter(v => new RegExp("\\b" + v + "\\b", "i").test(low));
+      let stripped = text.replace(/^(verify|check|audit|lookup|cite)\s*[:\-]?\s*/i, "");
+      if (doi) stripped = stripped.replace(new RegExp("(?:https?:\\/\\/(?:dx\\.)?doi\\.org\\/|doi\\s*:\\s*)?" + doi.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), " ");
+      const parts = stripped.split(/[,;\n]+/).map(p => p.trim()).filter(Boolean);
+      const title = (parts.find(p => !/\bet\s+al\.?\b/i.test(p) && !/^(19|20)\d{2}$/.test(p) && p.split(/\s+/).length >= 2) || parts[0] || stripped).trim();
+      const etAl = text.match(/([A-Z][a-zA-Z\-]{2,20})\s+et\s+al\.?/);
+      const claimedAuthors = etAl ? [etAl[1]] : [];
+      return { raw: text, doi, title, claimedYear, claimedVenues, claimedAuthors };
+    }
+
+    function normCrossref(item) {
+      const title = (item.title && item.title[0]) || "";
+      const authors = (item.author || []).slice(0, 8).map(a => [a.given, a.family].filter(Boolean).join(" ").trim() || a.name || "").filter(Boolean);
+      let year = null;
+      for (const f of ["published-print","published-online","issued","created"]) {
+        const dp = item[f] && item[f]["date-parts"] && item[f]["date-parts"][0];
+        if (dp && dp[0]) { year = dp[0]; break; }
+      }
+      const venue = (item["container-title"] && item["container-title"][0]) || item.publisher || "";
+      const doi = item.DOI || "";
+      const url = item.URL || (doi ? `https://doi.org/${doi}` : "");
+      const isRetracted = /retracted/i.test(title) || (item["update-to"] || []).some(u => /retract/i.test((u.type || "") + (u.label || "")));
+      return { title, authors, year, venue, doi, url, pdfUrl: "", citedBy: item["is-referenced-by-count"], isRetracted, source: "Crossref" };
+    }
+
+    function normOpenAlex(item) {
+      const title = item.display_name || item.title || "";
+      const authors = (item.authorships || []).slice(0, 8).map(a => a.author && a.author.display_name).filter(Boolean);
+      const year = item.publication_year || null;
+      const loc = item.primary_location || {};
+      const venue = (loc.source && loc.source.display_name) || "";
+      const doi = (item.doi || "").replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "");
+      const pdfUrl = (item.best_oa_location && item.best_oa_location.pdf_url) || (item.open_access && item.open_access.oa_url) || "";
+      const url = loc.landing_page_url || (doi ? `https://doi.org/${doi}` : item.id || "");
+      return { title, authors, year, venue, doi, url, pdfUrl, citedBy: item.cited_by_count, isRetracted: !!item.is_retracted, source: "OpenAlex" };
+    }
+
+    function mergePaper(a, b) {
+      if (!b) return a;
+      return {
+        title: a.title || b.title,
+        authors: a.authors.length ? a.authors : b.authors,
+        year: a.year || b.year,
+        venue: a.venue || b.venue,
+        doi: a.doi || b.doi,
+        url: a.url || b.url,
+        pdfUrl: a.pdfUrl || b.pdfUrl,
+        citedBy: Math.max(a.citedBy || 0, b.citedBy || 0) || a.citedBy || b.citedBy,
+        isRetracted: a.isRetracted || b.isRetracted,
+        source: a.source === b.source ? a.source : `${a.source} + ${b.source}`,
+      };
+    }
+
+    function buildBibtex(p) {
+      const first = ((p.authors[0] || "ref").split(/\s+/).pop() || "ref").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const yr = p.year || "nd";
+      const word = (norm(p.title).split(" ").find(w => w.length > 2 && !STOP.has(w)) || "paper");
+      const key = `${first}${yr}${word}`;
+      const isConf = /conference|proceedings|neurips|icml|iclr|cvpr|acl/i.test(p.venue || "");
+      return [
+        `@${isConf ? "inproceedings" : "article"}{${key},`,
+        `  title   = {${p.title}},`,
+        `  author  = {${(p.authors.length ? p.authors : ["Unknown"]).join(" and ")}},`,
+        p.venue ? `  ${isConf ? "booktitle" : "journal"} = {${p.venue}},` : null,
+        p.year ? `  year    = {${p.year}},` : null,
+        p.doi ? `  doi     = {${p.doi}},` : null,
+        p.url ? `  url     = {${p.url}},` : null,
+        `}`
+      ].filter(Boolean).join("\n");
+    }
+
+    async function fetchJson(url) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 7000);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        return { status: res.status, data: res.ok ? await res.json() : null };
+      } catch {
+        return { status: 0, data: null };
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    async function runAudit(raw) {
+      const t0 = performance.now();
+      resultArea.innerHTML = `<div class="verdict-card"><span class="meta-proof">Querying live Crossref + OpenAlex registries...</span></div>`;
+
+      if (/^(find|search|latest|radar)\b/i.test(raw.trim())) {
+        const topic = raw.replace(/^(find|search|latest|radar)\s*/i, "").trim() || "agentic AI evaluation";
+        const [cr, oa] = await Promise.all([
+          fetchJson(`https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(topic)}&rows=4&mailto=citeguard@merryshipmas.dev`),
+          fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(topic)}&per-page=4&mailto=citeguard@merryshipmas.dev`),
+        ]);
+        const items = [
+          ...((oa.data && oa.data.results) || []).map(normOpenAlex),
+          ...((cr.data && cr.data.message && cr.data.message.items) || []).map(normCrossref),
+        ];
+        const seen = new Set();
+        const unique = [];
+        for (const p of items) {
+          const k = norm(p.title);
+          if (k && !seen.has(k)) { seen.add(k); unique.push(p); }
+          if (unique.length >= 4) break;
+        }
+        const ms = Math.round(performance.now() - t0);
+        const sources = [oa.status === 200 ? "OpenAlex" : null, cr.status === 200 ? "Crossref" : null].filter(Boolean).join(" + ") || "Crossref";
+        resultArea.innerHTML = `
+          <div class="verdict-card">
+            <div class="verdict-head">
+              <span class="badge radar">📡 LIVE PAPER RADAR · ${esc(topic)}</span>
+              <span class="meta-proof">${esc(sources)} · ${ms} ms</span>
+            </div>
+            ${unique.map((p, i) => `
+              <div class="radar-item">
+                <div style="font-weight:600;font-size:15.5px">${i + 1}. ${esc(p.title)}</div>
+                <div style="color:var(--muted);font-size:13px;margin:4px 0">
+                  ${esc(p.authors.slice(0, 3).join(", ") || "Unknown")} · ${esc(p.venue || p.source)} (${esc(p.year || "N/A")})
+                  ${typeof p.citedBy === "number" ? ` · <strong>${p.citedBy.toLocaleString()}</strong> cites` : ""}
+                </div>
+                <div style="font-size:12.5px">
+                  ${p.pdfUrl ? `<a href="${esc(p.pdfUrl)}" target="_blank" rel="noopener" style="color:var(--accent);margin-right:12px">Open-Access PDF ↗</a>` : ""}
+                  ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:var(--accent)">Source Record ↗</a>` : ""}
+                </div>
+              </div>
+            `).join("") || "<p>No live records returned.</p>"}
+          </div>`;
+        return;
+      }
+
+      const parsed = parseQuery(raw);
+      let verdict = "HALLUCINATED";
+      let paper = null;
+      let mismatches = [];
+      let closest = [];
+      let sourcesUsed = [];
+
+      if (parsed.doi) {
+        const [cr, oa, crFallback] = await Promise.all([
+          fetchJson(`https://api.crossref.org/works/${encodeURIComponent(parsed.doi)}?mailto=citeguard@merryshipmas.dev`),
+          fetchJson(`https://api.openalex.org/works/${encodeURIComponent("https://doi.org/" + parsed.doi)}?mailto=citeguard@merryshipmas.dev`),
+          parsed.title ? fetchJson(`https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(parsed.title)}&rows=2&mailto=citeguard@merryshipmas.dev`) : Promise.resolve({ status: 0, data: null }),
+        ]);
+        sourcesUsed = ["Crossref DOI", "OpenAlex DOI"];
+        const pCr = cr.status === 200 && cr.data && cr.data.message ? normCrossref(cr.data.message) : null;
+        const pOa = oa.status === 200 && oa.data ? normOpenAlex(oa.data) : null;
+        if (pCr || pOa) {
+          paper = pOa ? mergePaper(pOa, pCr) : pCr;
+          if (parsed.claimedYear && paper.year && Math.abs(parsed.claimedYear - paper.year) >= 2) {
+            mismatches.push(`Year mismatch: claimed ${parsed.claimedYear}, verified ${paper.year}`);
+          }
+          if (parsed.title && parsed.title.split(/\s+/).length >= 3 && titleSim(parsed.title, paper.title) < 0.45) {
+            mismatches.push(`DOI resolves to "${paper.title}", not "${parsed.title}"`);
+          }
+          verdict = paper.isRetracted ? "RETRACTED" : (mismatches.length ? "MISMATCH" : "VERIFIED");
+        } else {
+          mismatches.push(`DOI returned HTTP 404: https://doi.org/${parsed.doi} does not exist in Crossref or OpenAlex.`);
+          closest = ((crFallback.data && crFallback.data.message && crFallback.data.message.items) || []).map(normCrossref).slice(0, 2);
+          verdict = "HALLUCINATED";
+        }
+      } else {
+        const q = parsed.title || parsed.raw;
+        const crUrl = parsed.claimedAuthors.length
+          ? `https://api.crossref.org/works?query.title=${encodeURIComponent(q)}&query.author=${encodeURIComponent(parsed.claimedAuthors[0])}&rows=5&mailto=citeguard@merryshipmas.dev`
+          : `https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(q)}&rows=5&mailto=citeguard@merryshipmas.dev`;
+        const [cr, oa] = await Promise.all([
+          fetchJson(crUrl),
+          fetchJson(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=5&mailto=citeguard@merryshipmas.dev`),
+        ]);
+        sourcesUsed = [cr.status === 200 ? "Crossref" : null, oa.status === 200 ? "OpenAlex" : null].filter(Boolean);
+        const cands = [
+          ...((oa.data && oa.data.results) || []).map(normOpenAlex),
+          ...((cr.data && cr.data.message && cr.data.message.items) || []).map(normCrossref),
+        ];
+        const scored = cands.map(c => {
+          let score = titleSim(q, c.title);
+          if (norm(q) === norm(c.title)) score += 0.16;
+          if (parsed.claimedAuthors.some(a => c.authors.join(" ").toLowerCase().includes(a.toLowerCase()))) score += 0.15;
+          if ((c.citedBy || 0) > 0) score += 0.08 * Math.min(1, Math.log10(c.citedBy + 1) / 5);
+          return { score, sim: titleSim(q, c.title), c };
+        }).sort((a, b) => b.score - a.score);
+
+        if (scored.length && (scored[0].sim >= 0.70 || scored[0].score >= 0.78)) {
+          paper = scored[0].c;
+          if (parsed.claimedYear && paper.year && Math.abs(parsed.claimedYear - paper.year) >= 2) {
+            mismatches.push(`Year mismatch: claimed ${parsed.claimedYear}, verified ${paper.year}`);
+          }
+          for (const v of parsed.claimedVenues) {
+            if (paper.venue && !paper.venue.toLowerCase().includes(v)) {
+              mismatches.push(`Venue mismatch: claimed ${v}, verified "${paper.venue}"`);
+              break;
+            }
+          }
+          for (const a of parsed.claimedAuthors) {
+            if (paper.authors.length && !paper.authors.join(" ").toLowerCase().includes(a.toLowerCase())) {
+              mismatches.push(`Author mismatch: claimed ${a}, verified ${paper.authors.slice(0, 3).join(", ")}`);
+              break;
+            }
+          }
+          verdict = paper.isRetracted ? "RETRACTED" : (mismatches.length ? "MISMATCH" : "VERIFIED");
+        } else {
+          mismatches.push(`No matching publication found for "${q}" in live Crossref/OpenAlex records.`);
+          closest = scored.slice(0, 2).map(x => x.c);
+          verdict = "HALLUCINATED";
+        }
+      }
+
+      const ms = Math.round(performance.now() - t0);
+      const cls = verdict === "VERIFIED" ? "verified" : (verdict === "MISMATCH" ? "mismatch" : "danger");
+      const label = {
+        VERIFIED: "✅ VERIFIED CITATION",
+        MISMATCH: "⚠️ METADATA MISMATCH DETECTED",
+        RETRACTED: "🛑 RETRACTED PAPER ALERT",
+        HALLUCINATED: "🚨 LIKELY HALLUCINATED / UNVERIFIED",
+      }[verdict];
+
+      if (paper) {
+        const bib = buildBibtex(paper);
+        resultArea.innerHTML = `
+          <div class="verdict-card ${cls}">
+            <div class="verdict-head">
+              <span class="badge ${cls}">${label}</span>
+              <span class="meta-proof">${esc(sourcesUsed.join(" + ") || "Crossref")} · ${ms} ms</span>
+            </div>
+            ${mismatches.length ? `<div class="diff-list ${verdict === "MISMATCH" ? "warn" : ""}"><strong>Discrepancies caught:</strong><ul>${mismatches.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>` : ""}
+            <h3 class="paper-title">${esc(paper.title)}</h3>
+            <div class="meta-grid">
+              <div class="meta-cell"><div class="meta-label">Authors</div><div class="meta-val">${esc(paper.authors.slice(0, 4).join(", ") || "Unknown")}</div></div>
+              <div class="meta-cell"><div class="meta-label">Venue / Year</div><div class="meta-val">${esc(paper.venue || "N/A")} (${esc(paper.year || "N/A")})</div></div>
+              <div class="meta-cell"><div class="meta-label">Live Citations</div><div class="meta-val">${typeof paper.citedBy === "number" ? paper.citedBy.toLocaleString() : "N/A"} · ${paper.isRetracted ? "RETRACTED" : "Clean"}</div></div>
+              <div class="meta-cell"><div class="meta-label">Verified Link</div><div class="meta-val">${paper.doi ? `<a href="https://doi.org/${esc(paper.doi)}" target="_blank" rel="noopener">doi:${esc(paper.doi)}</a>` : (paper.url ? `<a href="${esc(paper.url)}" target="_blank" rel="noopener">Open Record ↗</a>` : "N/A")}</div></div>
+            </div>
+            <pre class="bibtex" id="live-bibtex">${esc(bib)}</pre>
+            <div class="card-footer-actions">
+              <button class="btn btn-sm" id="copy-bib-btn" type="button">Copy Verified BibTeX</button>
+              ${paper.pdfUrl ? `<a class="btn btn-sm" href="${esc(paper.pdfUrl)}" target="_blank" rel="noopener">Open-Access PDF ↗</a>` : ""}
+            </div>
+          </div>`;
+        document.getElementById("copy-bib-btn").onclick = () => {
+          navigator.clipboard.writeText(bib);
+          document.getElementById("copy-bib-btn").textContent = "Copied BibTeX ✓";
+        };
+      } else {
+        resultArea.innerHTML = `
+          <div class="verdict-card danger">
+            <div class="verdict-head">
+              <span class="badge danger">${label}</span>
+              <span class="meta-proof">${esc(sourcesUsed.join(" + ") || "Crossref")} · ${ms} ms</span>
+            </div>
+            <div class="diff-list"><strong>Live audit findings:</strong><ul>${mismatches.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>
+            ${closest.length ? `<div style="margin-top:10px;font-size:13.5px"><strong>Closest real publications:</strong><ul style="margin:6px 0 0 18px">${closest.map(c => `<li>${esc(c.title)} (${esc(c.year || "N/A")}) ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:var(--accent)">Link ↗</a>` : ""}</li>`).join("")}</ul></div>` : ""}
+          </div>`;
+      }
+    }
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        queryEl.value = btn.dataset.query;
+        runAudit(queryEl.value);
+      });
+    });
+    runBtn.addEventListener("click", () => {
+      if (queryEl.value.trim()) runAudit(queryEl.value.trim());
+    });
+    document.getElementById("copy-judge-prompt").addEventListener("click", () => {
+      const p = document.getElementById("judge-prompt-box").textContent.trim();
+      navigator.clipboard.writeText(p);
+      document.getElementById("copy-judge-prompt").textContent = "Copied ✓";
+    });
+
+    // Auto-load a clean real verification on first visit so judges immediately see live API proof
+    queryEl.value = "10.1038/nature14539 Deep learning, LeCun, Bengio, Hinton, Nature 2015";
+    runAudit(queryEl.value);
+  </script>
+</body>
+</html>

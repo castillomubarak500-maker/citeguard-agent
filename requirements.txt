@@ -1,0 +1,4 @@
+uagents>=0.22.5
+uagents-core>=0.3.5
+requests>=2.31.0
+python-dotenv>=1.0.1
